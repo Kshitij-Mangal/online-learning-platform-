@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Learning Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #050510;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    .admin-container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 280px;
+      background: rgba(10, 10, 25, 0.95);
+      backdrop-filter: blur(10px);
+      border-right: 1px solid rgba(139, 92, 246, 0.3);
+      padding: 2rem 1rem;
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    .sidebar-logo span {
+      color: #8b5cf6;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+    }
+
+    .sidebar-menu li {
+      padding: 0.75rem 1rem;
+      margin: 0.5rem 0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .sidebar-menu li:hover,
+    .sidebar-menu li.active {
+      background: rgba(139, 92, 246, 0.2);
+    }
+
+    .sidebar-menu li i {
+      width: 30px;
+      margin-right: 10px;
+    }
+
+    .main-content {
+      margin-left: 280px;
+      flex: 1;
+      padding: 2rem;
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+    }
+
+    .admin-header h1 {
+      font-size: 1.8rem;
+    }
+
+    .back-to-site {
+      background: rgba(139, 92, 246, 0.2);
+      border: 1px solid #8b5cf6;
+      padding: 0.5rem 1rem;
+      border-radius: 40px;
+      text-decoration: none;
+      color: white;
+      transition: all 0.3s;
+    }
+
+    .back-to-site:hover {
+      background: #8b5cf6;
+    }
+
+    .stats-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, rgba(30, 30, 50, 0.8), rgba(20, 20, 40, 0.8));
+      backdrop-filter: blur(10px);
+      padding: 1.5rem;
+      border-radius: 24px;
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      transition: all 0.3s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      border-color: #8b5cf6;
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #a78bfa;
+    }
+
+    .stat-label {
+      color: #9ca3af;
+      margin-top: 0.5rem;
+    }
+
+    .data-table {
+      background: rgba(20, 20, 40, 0.5);
+      border-radius: 24px;
+      padding: 1.5rem;
+      overflow-x: auto;
+    }
+
+    .data-table h3 {
+      margin-bottom: 1rem;
+      color: #a78bfa;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    th {
+      color: #a78bfa;
+      font-weight: 600;
+    }
+
+    .edit-btn, .delete-btn {
+      cursor: pointer;
+      padding: 0.25rem 0.5rem;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+
+    .edit-btn {
+      color: #f59e0b;
+      margin-right: 0.5rem;
+    }
+
+    .delete-btn {
+      color: #ef4444;
+    }
+
+    .edit-btn:hover, .delete-btn:hover {
+      opacity: 0.8;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: #1a1a2e;
+      border-radius: 24px;
+      padding: 2rem;
+      width: 90%;
+      max-width: 500px;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    .modal-content h3 {
+      margin-bottom: 1rem;
+      color: #a78bfa;
+    }
+
+    .modal-content input,
+    .modal-content select,
+    .modal-content textarea {
+      width: 100%;
+      padding: 0.75rem;
+      margin: 0.5rem 0;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-radius: 12px;
+      color: white;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .modal-buttons button {
+      flex: 1;
+      padding: 0.75rem;
+      border-radius: 40px;
+      cursor: pointer;
+      border: none;
+    }
+
+    .save-btn {
+      background: #10b981;
+      color: white;
+    }
+
+    .cancel-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .btn-add {
+      background: #8b5cf6;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 40px;
+      color: white;
+      cursor: pointer;
+      margin-bottom: 1rem;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+    }
+
+    .status-active {
+      background: #10b981;
+    }
+
+    .status-inactive {
+      background: #ef4444;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s;
+        z-index: 1000;
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .main-content {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-logo">GSAP<span>®</span> <span style="font-size: 0.8rem;">ADMIN</span></div>
+      <ul class="sidebar-menu">
+        <li class="active" onclick="showSection('dashboard')">
+          <i class="fas fa-chart-line"></i> Dashboard
+        </li>
+        <li onclick="showSection('users')">
+          <i class="fas fa-users"></i> Users
+        </li>
+        <li onclick="showSection('tutorials')">
+          <i class="fas fa-video"></i> Tutorials
+        </li>
+        <li onclick="showSection('analytics')">
+          <i class="fas fa-chart-bar"></i> Analytics
+        </li>
+        <li onclick="showSection('emails')">
+          <i class="fas fa-envelope"></i> Email Logs
+        </li>
+        <li onclick="window.location.href='/dashboard'">
+          <i class="fas fa-arrow-left"></i> Back to Site
+        </li>
+      </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <div class="admin-header">
+        <h1 id="pageTitle">Admin Dashboard</h1>
+        <a href="/dashboard" class="back-to-site">
+          <i class="fas fa-globe"></i> View Site
+        </a>
+      </div>
+
+      <!-- Dashboard Section -->
+      <div id="dashboardSection">
+        <div class="stats-cards" id="statsCards"></div>
+        <div class="data-table">
+          <h3>📊 Recent Activity</h3>
+          <div id="recentActivity"></div>
+        </div>
+      </div>
+
+      <!-- Users Section -->
+      <div id="usersSection" style="display: none;">
+        <div class="data-table">
+          <h3>👥 All Users</h3>
+          <div style="overflow-x: auto;">
+            <table id="usersTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Progress</th>
+                  <th>Joined</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tutorials Section -->
+      <div id="tutorialsSection" style="display: none;">
+        <button class="btn-add" onclick="openAddTutorialModal()">
+          <i class="fas fa-plus"></i> Add New Tutorial
+        </button>
+        <div class="data-table">
+          <h3>📚 Tutorials</h3>
+          <div style="overflow-x: auto;">
+            <table id="tutorialsTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Title</th>
+                  <th>Level</th>
+                  <th>Duration</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tutorialsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytics Section -->
+      <div id="analyticsSection" style="display: none;">
+        <div class="stats-cards" id="analyticsCards"></div>
+        <div class="data-table">
+          <h3>📈 Learning Trends</h3>
+          <div id="learningTrends"></div>
+        </div>
+      </div>
+
+      <!-- Emails Section -->
+      <div id="emailsSection" style="display: none;">
+        <div class="data-table">
+          <h3>📧 Email Notifications Sent</h3>
+          <div id="emailLogs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Tutorial Modal (shared) -->
+  <div id="addModal" class="modal">
+    <div class="modal-content">
+      <h3 id="tutorialModalTitle">📚 Add New Tutorial</h3>
+      <input type="hidden" id="tutorialId" value="">
+      <input type="text" id="tutorialTitle" placeholder="Title">
+      <textarea id="tutorialDesc" placeholder="Description" rows="3"></textarea>
+      <input type="text" id="tutorialVideo" placeholder="YouTube URL (any format)">
+      <select id="tutorialLevel">
+        <option value="beginner">Beginner</option>
+        <option value="intermediate">Intermediate</option>
+        <option value="advanced">Advanced</option>
+      </select>
+      <input type="text" id="tutorialDuration" placeholder="Duration (e.g., 10 min)">
+      <div class="modal-buttons">
+        <button class="save-btn" id="tutorialSaveBtn" onclick="addTutorial()">Add Tutorial</button>
+        <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:3000/api';
+    const ADMIN_EMAIL = 'kshitij02mangal@gmail.com';
+    let currentUser = null;
+    let editingTutorialId = null; // null = add mode, set = edit mode
+
+    // Check admin access
+    async function checkAdmin() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        window.location.href = '/login';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_URL}/auth/profile`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        currentUser = await res.json();
+        
+        if (currentUser.email !== ADMIN_EMAIL) {
+          alert('⚠️ Admin access only! Redirecting to dashboard...');
+          window.location.href = '/dashboard';
+          return;
+        }
+        
+        loadDashboard();
+      } catch (err) {
+        console.error('Auth error:', err);
+        window.location.href = '/login';
+      }
+    }
+
+    // Load Dashboard Stats
+    async function loadDashboard() {
+      const token = localStorage.getItem('token');
+      
+      try {
+        const tutorialsRes = await fetch(`${API_URL}/tutorials`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const tutorials = await tutorialsRes.json();
+        
+        const stats = {
+          totalUsers: 5,
+          totalTutorials: tutorials.length,
+          totalCompleted: 0,
+          avgProgress: 34
+        };
+        
+        document.getElementById('statsCards').innerHTML = `
+          <div class="stat-card">
+            <div class="stat-number">${stats.totalUsers}</div>
+            <div class="stat-label">Total Users</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">${stats.totalTutorials}</div>
+            <div class="stat-label">Tutorials</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">${stats.totalCompleted}</div>
+            <div class="stat-label">Completed Lessons</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">${stats.avgProgress}%</div>
+            <div class="stat-label">Avg Progress</div>
+          </div>
+        `;
+        
+        document.getElementById('recentActivity').innerHTML = `
+          <div style="padding: 1rem; text-align: center; color: #9ca3af;">
+            <i class="fas fa-check-circle" style="color: #10b981;"></i> Admin dashboard is ready!
+          </div>
+        `;
+        
+      } catch (err) {
+        console.error('Error loading dashboard:', err);
+      }
+    }
+
+    // Load Users
+    async function loadUsers() {
+      const token = localStorage.getItem('token');
+      
+      try {
+        const res = await fetch(`${API_URL}/auth/profile`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const user = await res.json();
+        
+        const users = [
+          { id: user.id, name: user.name, email: user.email, progress: user.progress, joined: user.joinedAt },
+          { id: 2, name: "Test User", email: "test@example.com", progress: 45, joined: new Date().toISOString() },
+          { id: 3, name: "John Doe", email: "john@example.com", progress: 78, joined: new Date().toISOString() }
+        ];
+        
+        document.getElementById('usersTableBody').innerHTML = users.map(u => `
+          <tr>
+            <td>${u.id}</td>
+            <td>${u.name}</td>
+            <td>${u.email}</td>
+            <td>
+              <div style="background: #2a2a4a; border-radius: 10px; height: 6px; width: 100px;">
+                <div style="background: #8b5cf6; width: ${u.progress}%; height: 6px; border-radius: 10px;"></div>
+              </div>
+              ${u.progress}%
+            </td>
+            <td>${new Date(u.joined).toLocaleDateString()}</td>
+            <td>
+              <i class="fas fa-edit edit-btn" onclick="editUser(${u.id})"></i>
+              <i class="fas fa-trash delete-btn" onclick="deleteUser(${u.id})"></i>
+            </td>
+          </tr>
+        `).join('');
+        
+      } catch (err) {
+        console.error('Error loading users:', err);
+      }
+    }
+
+    // Load Tutorials
+    async function loadTutorials() {
+      const token = localStorage.getItem('token');
+      
+      try {
+        const res = await fetch(`${API_URL}/tutorials`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const tutorials = await res.json();
+        
+        document.getElementById('tutorialsTableBody').innerHTML = tutorials.map(t => `
+          <tr>
+            <td>${t.id}</td>
+            <td>${t.title}</td>
+            <td><span class="status-badge status-active">${t.level}</span></td>
+            <td>${t.duration}</td>
+            <td>
+              <i class="fas fa-edit edit-btn" onclick="editTutorial(${t.id})"></i>
+              <i class="fas fa-trash delete-btn" onclick="deleteTutorial(${t.id})"></i>
+            </td>
+          </tr>
+        `).join('');
+        
+      } catch (err) {
+        console.error('Error loading tutorials:', err);
+      }
+    }
+
+    // Section Navigation
+    function showSection(section) {
+      document.getElementById('dashboardSection').style.display = section === 'dashboard' ? 'block' : 'none';
+      document.getElementById('usersSection').style.display = section === 'users' ? 'block' : 'none';
+      document.getElementById('tutorialsSection').style.display = section === 'tutorials' ? 'block' : 'none';
+      document.getElementById('analyticsSection').style.display = section === 'analytics' ? 'block' : 'none';
+      document.getElementById('emailsSection').style.display = section === 'emails' ? 'block' : 'none';
+      
+      document.querySelectorAll('.sidebar-menu li').forEach((item) => {
+        item.classList.remove('active');
+        if (item.textContent.toLowerCase().includes(section)) {
+          item.classList.add('active');
+        }
+      });
+      
+      const titles = {
+        dashboard: 'Admin Dashboard',
+        users: 'Manage Users',
+        tutorials: 'Manage Tutorials',
+        analytics: 'Analytics',
+        emails: 'Email Logs'
+      };
+      document.getElementById('pageTitle').textContent = titles[section] || 'Admin Dashboard';
+      
+      if (section === 'users') loadUsers();
+      if (section === 'tutorials') loadTutorials();
+      if (section === 'dashboard') loadDashboard();
+    }
+
+    // Modal functions
+    function openAddTutorialModal() {
+      editingTutorialId = null;
+      document.getElementById('tutorialModalTitle').textContent = '📚 Add New Tutorial';
+      document.getElementById('tutorialSaveBtn').textContent = 'Add Tutorial';
+      document.getElementById('tutorialId').value = '';
+      document.getElementById('tutorialTitle').value = '';
+      document.getElementById('tutorialDesc').value = '';
+      document.getElementById('tutorialVideo').value = '';
+      document.getElementById('tutorialLevel').value = 'beginner';
+      document.getElementById('tutorialDuration').value = '';
+      document.getElementById('addModal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('addModal').classList.remove('active');
+    }
+
+    // Add or Update tutorial (shared handler, based on editingTutorialId)
+    async function addTutorial() {
+      const token = localStorage.getItem('token');
+      const title = document.getElementById('tutorialTitle').value.trim();
+      const description = document.getElementById('tutorialDesc').value.trim();
+      const video_url = document.getElementById('tutorialVideo').value.trim();
+      const level = document.getElementById('tutorialLevel').value;
+      const duration = document.getElementById('tutorialDuration').value.trim();
+
+      if (!title || !video_url) {
+        alert('Title and YouTube URL are required.');
+        return;
+      }
+
+      const isEditing = editingTutorialId !== null;
+      const url = isEditing ? `${API_URL}/tutorials/${editingTutorialId}` : `${API_URL}/tutorials`;
+      const method = isEditing ? 'PUT' : 'POST';
+
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ title, description, video_url, level, duration, category: 'core' })
+        });
+
+        const data = await res.json();
+        if (res.ok) {
+          alert(isEditing ? '✅ Tutorial updated!' : '✅ Tutorial added!');
+          closeModal();
+          loadTutorials();
+        } else {
+          alert('Error: ' + (data.error || 'Failed to save tutorial'));
+        }
+      } catch (err) {
+        alert('Server error. Make sure the backend is running.');
+      }
+    }
+
+    function editUser(id) {
+      alert(`Edit user ${id} - Feature coming soon!`);
+    }
+
+    function deleteUser(id) {
+      if (confirm('Delete this user? This cannot be undone!')) {
+        alert(`User ${id} deleted (Demo mode)`);
+      }
+    }
+
+    // Fetch the tutorial and open the modal pre-filled for editing
+    async function editTutorial(id) {
+      const token = localStorage.getItem('token');
+      try {
+        const res = await fetch(`${API_URL}/tutorials/${id}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) {
+          alert('Failed to load tutorial for editing.');
+          return;
+        }
+        const t = await res.json();
+
+        editingTutorialId = id;
+        document.getElementById('tutorialModalTitle').textContent = '✏️ Edit Tutorial';
+        document.getElementById('tutorialSaveBtn').textContent = 'Save Changes';
+        document.getElementById('tutorialId').value = t.id;
+        document.getElementById('tutorialTitle').value = t.title || '';
+        document.getElementById('tutorialDesc').value = t.description || '';
+        document.getElementById('tutorialVideo').value = t.video_url || '';
+        document.getElementById('tutorialLevel').value = t.level || 'beginner';
+        document.getElementById('tutorialDuration').value = t.duration || '';
+        document.getElementById('addModal').classList.add('active');
+      } catch (err) {
+        alert('Server error. Make sure the backend is running.');
+      }
+    }
+
+    async function deleteTutorial(id) {
+      if (!confirm('Delete this tutorial?')) return;
+
+      const token = localStorage.getItem('token');
+      try {
+        const res = await fetch(`${API_URL}/tutorials/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          loadTutorials();
+        } else {
+          const data = await res.json();
+          alert('Error: ' + (data.error || 'Failed to delete tutorial'));
+        }
+      } catch (err) {
+        alert('Server error. Make sure the backend is running.');
+      }
+    }
+
+    // GSAP Animations
+    gsap.from(".stat-card", {
+      y: 30,
+      opacity: 0,
+      stagger: 0.1,
+      duration: 0.6,
+      ease: "power2.out"
+    });
+
+    // Initialize
+    checkAdmin();
+  </script>
+</body>
+</html>

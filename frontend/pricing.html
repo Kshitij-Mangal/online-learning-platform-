@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing | GSAP Learning</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Inter',sans-serif; background:linear-gradient(135deg,#050510,#0a0a1a); color:#fff; min-height:100vh; padding:100px 2rem 2rem; }
+  .container { max-width:900px; margin:0 auto; text-align:center; }
+  h1 { font-size:2.5rem; margin-bottom:0.5rem; }
+  p.sub { color:#9ca3af; margin-bottom:3rem; }
+  .plans { display:grid; grid-template-columns:1fr 1fr; gap:2rem; }
+  .plan { background:rgba(30,30,50,0.6); border:1px solid rgba(139,92,246,0.3); border-radius:24px; padding:2rem; }
+  .plan.featured { border-color:#8b5cf6; box-shadow:0 0 40px rgba(139,92,246,0.3); }
+  .plan h2 { font-size:1.3rem; color:#a78bfa; margin-bottom:1rem; }
+  .price { font-size:2.5rem; font-weight:800; margin-bottom:1.5rem; }
+  .price span { font-size:1rem; color:#9ca3af; font-weight:400; }
+  .btn { display:inline-block; padding:0.8rem 2rem; border-radius:40px; background:#8b5cf6; color:#fff; border:none; cursor:pointer; font-weight:600; font-size:1rem; }
+  .btn:hover { background:#7c3aed; }
+  #msg { margin-top:1rem; color:#f87171; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Choose Your Plan</h1>
+  <p class="sub">Unlock every advanced tutorial and demo.</p>
+  <div class="plans">
+    <div class="plan">
+      <h2>Monthly</h2>
+      <div class="price">$9<span>/mo</span></div>
+      <button class="btn" onclick="subscribe('monthly')">Subscribe Monthly</button>
+    </div>
+    <div class="plan featured">
+      <h2>Yearly (save ~27%)</h2>
+      <div class="price">$79<span>/yr</span></div>
+      <button class="btn" onclick="subscribe('yearly')">Subscribe Yearly</button>
+    </div>
+  </div>
+  <div id="msg"></div>
+</div>
+
+<script src="/js/auth.js"></script>
+<script>
+async function subscribe(plan) {
+  if (!isLoggedIn()) {
+    window.location.href = '/login';
+    return;
+  }
+  const msg = document.getElementById('msg');
+  msg.textContent = '';
+  try {
+    const res = await fetch(`${API_URL}/payment/create-checkout-session`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${getToken()}`
+      },
+      body: JSON.stringify({ plan })
+    });
+    const data = await res.json();
+    if (res.ok && data.url) {
+      window.location.href = data.url;
+    } else {
+      msg.textContent = data.error || 'Something went wrong.';
+    }
+  } catch (err) {
+    msg.textContent = 'Server error. Make sure backend is running.';
+  }
+}
+</script>
+</body>
+</html>

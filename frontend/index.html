@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GSAP 3D | AI-Powered Animation Learning Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #050510;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    /* 3D Canvas Background */
+    #canvas3d {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      background: rgba(5, 5, 20, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.3);
+      padding: 1rem 0;
+    }
+
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff, #a78bfa, #ec4899);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .logo span {
+      font-size: 0.8rem;
+      background: none;
+      color: #8b5cf6;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: #e0e0ff;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: #a78bfa;
+    }
+
+    .btn-login {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      padding: 0.5rem 1.5rem;
+      border-radius: 40px;
+      border: none;
+    }
+
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(139, 92, 246, 0.4);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+      padding: 0 5%;
+    }
+
+    .hero-content {
+      max-width: 900px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(139, 92, 246, 0.2);
+      backdrop-filter: blur(8px);
+      padding: 0.5rem 1rem;
+      border-radius: 100px;
+      font-size: 0.85rem;
+      margin-bottom: 2rem;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #ffffff, #a78bfa, #ec4899, #f43f5e);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      animation: shimmer 3s infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    h1 {
+      font-size: clamp(3rem, 8vw, 5.5rem);
+      font-weight: 800;
+      margin-bottom: 1.5rem;
+      line-height: 1.1;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: #b9c3d4;
+      margin-bottom: 2rem;
+    }
+
+    .cta-group {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary, .btn-secondary {
+      padding: 1rem 2rem;
+      border-radius: 40px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      border: 1px solid rgba(139, 92, 246, 0.5);
+    }
+
+    .btn-primary:hover, .btn-secondary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(139, 92, 246, 0.3);
+    }
+
+    /* Features Section */
+    .features {
+      padding: 100px 5%;
+      position: relative;
+      z-index: 2;
+      background: rgba(5, 5, 20, 0.8);
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: clamp(2rem, 5vw, 3rem);
+      margin-bottom: 1rem;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: #9ca3af;
+      margin-bottom: 3rem;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .feature-card {
+      background: rgba(30, 30, 50, 0.6);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 2rem;
+      text-align: center;
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      transition: all 0.3s;
+      transform-style: preserve-3d;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px) rotateX(5deg);
+      border-color: #8b5cf6;
+      box-shadow: 0 20px 40px rgba(139, 92, 246, 0.2);
+    }
+
+    .feature-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    /* AI Chat Widget */
+    .ai-chat-widget {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      z-index: 1000;
+    }
+
+    .chat-toggle {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 5px 20px rgba(139, 92, 246, 0.4);
+      transition: all 0.3s;
+    }
+
+    .chat-toggle:hover {
+      transform: scale(1.1);
+    }
+
+    .chat-window {
+      position: absolute;
+      bottom: 80px;
+      right: 0;
+      width: 350px;
+      background: rgba(20, 20, 40, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      display: none;
+      overflow: hidden;
+    }
+
+    .chat-window.active {
+      display: block;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .chat-header {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      padding: 1rem;
+      font-weight: 600;
+    }
+
+    .chat-messages {
+      height: 300px;
+      overflow-y: auto;
+      padding: 1rem;
+    }
+
+    .message {
+      margin-bottom: 1rem;
+      padding: 0.5rem 1rem;
+      border-radius: 12px;
+      max-width: 85%;
+    }
+
+    .user-message {
+      background: #8b5cf6;
+      margin-left: auto;
+      text-align: right;
+    }
+
+    .ai-message {
+      background: rgba(255,255,255,0.1);
+    }
+
+    .chat-input {
+      display: flex;
+      padding: 1rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .chat-input input {
+      flex: 1;
+      padding: 0.5rem;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      border-radius: 20px;
+      color: white;
+      margin-right: 0.5rem;
+    }
+
+    .chat-input button {
+      background: #8b5cf6;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      padding: 3rem;
+      border-top: 1px solid rgba(139, 92, 246, 0.2);
+      position: relative;
+      z-index: 2;
+      background: rgba(5, 5, 20, 0.9);
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+      .chat-window {
+        width: 300px;
+        right: -20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="canvas3d"></canvas>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="logo">GSAP<span>®</span> 3D</div>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/learn-gsap">Learn GSAP</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/login" class="btn-login">Get Started</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="badge">✨ AI-Powered 3D Animation Learning</div>
+    <h1><span class="gradient-text">Master GSAP</span><br>with 3D & AI</h1>
+    <p>Learn professional web animations with interactive 3D examples, AI-powered assistance, and hands-on projects. The future of animation learning is here.</p>
+    <div class="cta-group">
+      <a href="/login" class="btn-primary">Start Free →</a>
+      <a href="/learn-gsap" class="btn-secondary">Explore 3D Demos</a>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <h2 class="section-title">Next-Gen Learning Features</h2>
+  <p class="section-subtitle">Powered by AI and 3D technology</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🎨</div>
+      <h3>3D Interactive Demos</h3>
+      <p>Learn with live 3D examples you can manipulate in real-time</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <h3>AI Learning Assistant</h3>
+      <p>Get instant help and personalized recommendations from our AI</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Real-time Preview</h3>
+      <p>See your code come to life instantly with live 3D previews</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Smart Progress Tracking</h3>
+      <p>AI analyzes your learning and suggests next steps</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2024 GSAP 3D Learning Platform | AI-Powered | Made with 🎨</p>
+</footer>
+
+<!-- AI Chat Widget -->
+<div class="ai-chat-widget">
+  <div class="chat-toggle" onclick="toggleChat()">
+    <i class="fas fa-robot" style="font-size: 1.5rem;"></i>
+  </div>
+  <div class="chat-window" id="chatWindow">
+    <div class="chat-header">
+      <i class="fas fa-robot"></i> AI Learning Assistant
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="message ai-message">👋 Hi! I'm your AI learning assistant. Ask me anything about GSAP or web animations!</div>
+    </div>
+    <div class="chat-input">
+      <input type="text" id="chatInput" placeholder="Ask me anything..." onkeypress="if(event.key==='Enter') sendMessage()">
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
+    }
+  }
+</script>
+
+<script type="module">
+  import * as THREE from 'three';
+
+  // 3D Scene Setup
+  const canvas = document.getElementById('canvas3d');
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x050510);
+  scene.fog = new THREE.FogExp2(0x050510, 0.005);
+
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.set(0, 2, 12);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: false });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(window.devicePixelRatio);
+
+  // Lighting
+  const ambientLight = new THREE.AmbientLight(0x404060);
+  scene.add(ambientLight);
+  
+  const mainLight = new THREE.DirectionalLight(0xffffff, 1);
+  mainLight.position.set(5, 5, 5);
+  scene.add(mainLight);
+  
+  const coloredLight = new THREE.PointLight(0x8b5cf6, 0.5);
+  coloredLight.position.set(2, 3, 4);
+  scene.add(coloredLight);
+
+  // Main 3D Object - Animated Torus Knot
+  const geometry = new THREE.TorusKnotGeometry(1.2, 0.35, 200, 32, 3, 4);
+  const material = new THREE.MeshStandardMaterial({
+    color: 0x8b5cf6,
+    emissive: 0x2a0a5a,
+    roughness: 0.3,
+    metalness: 0.8,
+    emissiveIntensity: 0.6
+  });
+  const torusKnot = new THREE.Mesh(geometry, material);
+  scene.add(torusKnot);
+
+  // Floating particles
+  const particleCount = 2000;
+  const particlesGeometry = new THREE.BufferGeometry();
+  const positions = new Float32Array(particleCount * 3);
+  for (let i = 0; i < particleCount; i++) {
+    positions[i*3] = (Math.random() - 0.5) * 200;
+    positions[i*3+1] = (Math.random() - 0.5) * 100;
+    positions[i*3+2] = (Math.random() - 0.5) * 80 - 40;
+  }
+  particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const particleMat = new THREE.PointsMaterial({ color: 0xa78bfa, size: 0.05, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending });
+  const particles = new THREE.Points(particlesGeometry, particleMat);
+  scene.add(particles);
+
+  // Rotating ring
+  const ringGeo = new THREE.TorusGeometry(1.5, 0.05, 64, 200);
+  const ringMat = new THREE.MeshStandardMaterial({ color: 0xec4899, emissive: 0x4a0a2a, emissiveIntensity: 0.3 });
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  scene.add(ring);
+
+  // Animation
+  let time = 0;
+  function animate3D() {
+    requestAnimationFrame(animate3D);
+    time += 0.008;
+    
+    torusKnot.rotation.x += 0.005;
+    torusKnot.rotation.y += 0.008;
+    torusKnot.rotation.z += 0.003;
+    
+    ring.rotation.x = time * 0.5;
+    ring.rotation.y = time * 0.3;
+    ring.rotation.z = time * 0.2;
+    
+    particles.rotation.y = time * 0.05;
+    particles.rotation.x = Math.sin(time * 0.1) * 0.1;
+    
+    coloredLight.intensity = 0.5 + Math.sin(time * 2) * 0.2;
+    
+    renderer.render(scene, camera);
+  }
+  
+  animate3D();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // GSAP Animations
+  gsap.from(".hero h1", { y: 100, opacity: 0, duration: 1, ease: "power4.out" });
+  gsap.from(".hero p, .cta-group", { y: 50, opacity: 0, duration: 0.8, stagger: 0.2, delay: 0.3 });
+  gsap.from(".feature-card", {
+    scrollTrigger: { trigger: ".features", start: "top 80%" },
+    y: 60,
+    opacity: 0,
+    stagger: 0.1,
+    duration: 0.8,
+    ease: "back.out(0.6)"
+  });
+</script>
+
+<script>
+  // AI Chat Functionality
+  function toggleChat() {
+    document.getElementById('chatWindow').classList.toggle('active');
+  }
+
+  async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const message = input.value.trim();
+  if (!message) return;
+  
+  const messagesDiv = document.getElementById('chatMessages');
+  
+  // Add user message
+  const userMsg = document.createElement('div');
+  userMsg.style.cssText = 'background: #8b5cf6; padding: 0.5rem 1rem; border-radius: 12px; margin-bottom: 1rem; margin-left: auto; max-width: 85%; text-align: right;';
+  userMsg.textContent = message;
+  messagesDiv.appendChild(userMsg);
+  
+  input.value = '';
+  
+  // Show typing
+  const typing = document.createElement('div');
+  typing.style.cssText = 'background: rgba(255,255,255,0.1); padding: 0.5rem 1rem; border-radius: 12px; margin-bottom: 1rem; max-width: 85%;';
+  typing.innerHTML = '🤖 <em>thinking...</em>';
+  messagesDiv.appendChild(typing);
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  
+  try {
+    const token = localStorage.getItem('token');
+    const response = await fetch('/api/ai/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ message, chatHistory })
+    });
+    
+    const data = await response.json();
+    messagesDiv.removeChild(typing);
+    
+    const aiMsg = document.createElement('div');
+    aiMsg.style.cssText = 'background: rgba(255,255,255,0.1); padding: 0.5rem 1rem; border-radius: 12px; margin-bottom: 1rem; max-width: 85%;';
+    
+    if (response.ok && data.success) {
+      // Format code blocks nicely
+      let formattedReply = data.reply;
+      // Replace code blocks with styled version
+      formattedReply = formattedReply.replace(/```(\w*)\n([\s\S]*?)```/g, (match, lang, code) => {
+        return `<pre style="background: #0a0a1a; padding: 0.5rem; border-radius: 8px; overflow-x: auto; margin: 0.5rem 0;"><code style="color: #a78bfa; font-family: monospace; font-size: 0.8rem;">${code.trim()}</code></pre>`;
+      });
+      // Convert newlines to <br>
+      formattedReply = formattedReply.replace(/\n/g, '<br>');
+      aiMsg.innerHTML = '🤖 ' + formattedReply;
+      chatHistory.push({ role: 'user', content: message });
+      chatHistory.push({ role: 'assistant', content: data.reply });
+    } else {
+      aiMsg.innerHTML = '🤖 Error: ' + (data.error || 'Something went wrong');
+    }
+    
+    messagesDiv.appendChild(aiMsg);
+  } catch (err) {
+    messagesDiv.removeChild(typing);
+    const errMsg = document.createElement('div');
+    errMsg.style.cssText = 'background: rgba(255,255,255,0.1); padding: 0.5rem 1rem; border-radius: 12px; margin-bottom: 1rem; max-width: 85%;';
+    errMsg.innerHTML = '🤖 Connection error. Make sure server is running.';
+    messagesDiv.appendChild(errMsg);
+  }
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Dashboard | GSAP 3D Learning</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #050510; color: #fff; }
+    
+    .dashboard-container { display: flex; min-height: 100vh; }
+    
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background: rgba(10, 10, 25, 0.95);
+      backdrop-filter: blur(10px);
+      border-right: 1px solid rgba(139, 92, 246, 0.3);
+      padding: 2rem 1rem;
+      position: fixed;
+      height: 100vh;
+    }
+    
+    .sidebar-logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(139, 92, 246, 0.3);
+    }
+    
+    .sidebar-logo span { color: #8b5cf6; }
+    
+    .sidebar-menu { list-style: none; }
+    .sidebar-menu li {
+      padding: 0.75rem 1rem;
+      margin: 0.5rem 0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .sidebar-menu li:hover, .sidebar-menu li.active {
+      background: rgba(139, 92, 246, 0.2);
+    }
+    .sidebar-menu li i { width: 30px; margin-right: 10px; }
+    
+    /* Main Content */
+    .main-content {
+      margin-left: 280px;
+      flex: 1;
+      padding: 2rem;
+    }
+    
+    .welcome-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    
+    .admin-btn {
+      background: #ef4444;
+      padding: 0.5rem 1.5rem;
+      border-radius: 40px;
+      text-decoration: none;
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    
+    .admin-btn:hover {
+      background: #dc2626;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+    }
+    
+    .logout-btn {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid #ef4444;
+      padding: 0.5rem 1.5rem;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: all 0.3s;
+      color: white;
+      font-size: 0.9rem;
+    }
+    .logout-btn:hover { background: #ef4444; transform: translateY(-2px); }
+    
+    .header-buttons {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+    
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+      background: linear-gradient(135deg, rgba(30,30,50,0.8), rgba(20,20,40,0.8));
+      backdrop-filter: blur(10px);
+      padding: 1.5rem;
+      border-radius: 24px;
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      transition: all 0.3s;
+    }
+    .stat-card:hover { transform: translateY(-5px); border-color: #8b5cf6; }
+    .stat-number { font-size: 2.5rem; font-weight: 800; color: #a78bfa; }
+    .stat-label { color: #9ca3af; margin-top: 0.5rem; }
+    
+    /* Progress Section */
+    .progress-section {
+      background: rgba(30, 30, 50, 0.5);
+      border-radius: 24px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .progress-bar-container {
+      background: rgba(255,255,255,0.1);
+      border-radius: 20px;
+      height: 12px;
+      overflow: hidden;
+      margin: 1rem 0;
+    }
+    .progress-fill {
+      background: linear-gradient(90deg, #8b5cf6, #ec4899);
+      width: 0%;
+      height: 100%;
+      transition: width 0.5s;
+    }
+    
+    /* AI Recommendation */
+    .ai-recommendation {
+      background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(236,72,153,0.1));
+      border-radius: 24px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+    .ai-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+    .ai-header i { font-size: 1.5rem; color: #a78bfa; }
+    
+    /* Tutorials List */
+    .tutorials-list {
+      background: rgba(20, 20, 40, 0.5);
+      border-radius: 24px;
+      padding: 1.5rem;
+    }
+    .tutorial-item {
+      display: flex;
+      align-items: center;
+      padding: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .tutorial-item:hover {
+      background: rgba(139, 92, 246, 0.1);
+      transform: translateX(5px);
+    }
+    .tutorial-icon {
+      width: 50px;
+      height: 50px;
+      background: rgba(139, 92, 246, 0.2);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 1rem;
+    }
+    .tutorial-info { flex: 1; }
+    .tutorial-title { font-weight: 600; margin-bottom: 0.25rem; }
+    .tutorial-duration { font-size: 0.8rem; color: #9ca3af; }
+    
+    /* Mobile Menu Toggle */
+    .menu-toggle {
+      display: none;
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 1001;
+      background: #8b5cf6;
+      border: none;
+      padding: 0.5rem;
+      border-radius: 12px;
+      cursor: pointer;
+      color: white;
+    }
+    
+    @media (max-width: 768px) {
+      .menu-toggle { display: block; }
+      .sidebar { 
+        transform: translateX(-100%); 
+        transition: transform 0.3s; 
+        z-index: 1000;
+        position: fixed;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; padding-top: 4rem; }
+      .header-buttons { flex-direction: column; width: 100%; }
+      .admin-btn, .logout-btn { width: 100%; text-align: center; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Mobile Menu Toggle -->
+<button class="menu-toggle" onclick="toggleSidebar()">
+  <i class="fas fa-bars"></i>
+</button>
+
+<div class="dashboard-container">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">GSAP<span>®</span> <span style="font-size:0.8rem;">3D</span></div>
+    <ul class="sidebar-menu">
+      <li class="active"><i class="fas fa-chart-line"></i> Dashboard</li>
+      <li onclick="window.location.href='/learn-gsap'"><i class="fas fa-cube"></i> 3D Demos</li>
+      <li onclick="window.location.href='/profile'"><i class="fas fa-user"></i> Profile</li>
+      <li onclick="window.location.href='/pricing'"><i class="fas fa-crown"></i> Upgrade</li>
+      <li onclick="window.location.href='/admin.html'"><i class="fas fa-shield-alt"></i> Admin Panel</li>
+      <li><i class="fas fa-trophy"></i> Achievements</li>
+    </ul>
+  </div>
+  
+  <div class="main-content">
+    <div class="welcome-header">
+      <h1>Welcome back, <span id="userName">Student</span>! <i class="fas fa-robot" style="color: #a78bfa;"></i></h1>
+      <div class="header-buttons">
+        <a href="/admin.html" class="admin-btn">
+          <i class="fas fa-shield-alt"></i> Admin Panel
+        </a>
+        <button class="logout-btn" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </div>
+    
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-number" id="progressPercent">0%</div><div class="stat-label">Course Progress</div></div>
+      <div class="stat-card"><div class="stat-number" id="completedCount">0</div><div class="stat-label">Tutorials Completed</div></div>
+      <div class="stat-card"><div class="stat-number" id="streakDays">7</div><div class="stat-label">Day Streak 🔥</div></div>
+      <div class="stat-card"><div class="stat-number" id="aiScore">92</div><div class="stat-label">AI Learning Score</div></div>
+    </div>
+    
+    <div class="progress-section">
+      <h3>Your Learning Journey</h3>
+      <div class="progress-bar-container"><div class="progress-fill" id="progressFill"></div></div>
+      <p id="progressText">0% Complete - Keep going!</p>
+    </div>
+    
+    <div class="ai-recommendation">
+      <div class="ai-header">
+        <i class="fas fa-robot"></i>
+        <h3>AI Learning Recommendation</h3>
+        <span style="margin-left: auto; font-size: 0.8rem; background: rgba(139,92,246,0.3); padding: 0.2rem 0.5rem; border-radius: 20px;">Powered by Groq AI</span>
+      </div>
+      <p id="aiRecommendation" style="line-height: 1.6;">Loading personalized recommendations...</p>
+    </div>
+    
+    <div class="tutorials-list">
+      <h3 style="margin-bottom: 1rem;">📚 Continue Learning</h3>
+      <div id="tutorialsContainer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- AI Chat Widget -->
+<div class="ai-chat-widget" style="position: fixed; bottom: 30px; right: 30px; z-index: 1000;">
+  <div onclick="toggleChat()" style="width: 60px; height: 60px; background: linear-gradient(135deg, #8b5cf6, #ec4899); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 5px 20px rgba(139,92,246,0.4);">
+    <i class="fas fa-robot" style="font-size: 1.5rem; color: white;"></i>
+  </div>
+  <div id="chatWindow" style="display: none; position: absolute; bottom: 80px; right: 0; width: 350px; background: rgba(20,20,40,0.95); backdrop-filter: blur(20px); border-radius: 20px; border: 1px solid rgba(139,92,246,0.3); overflow: hidden;">
+    <div style="background: linear-gradient(135deg, #8b5cf6, #6d28d9); padding: 1rem; font-weight: 600;">
+      <i class="fas fa-robot"></i> AI Assistant (Groq)
+    </div>
+    <div id="chatMessages" style="height: 300px; overflow-y: auto; padding: 1rem;">
+      <div style="background: rgba(255,255,255,0.1); padding: 0.5rem 1rem; border-radius: 12px; margin-bottom: 1rem;">👋 Hi! I'm your AI assistant powered by Groq. Ask me anything about GSAP!</div>
+    </div>
+    <div style="display: flex; padding: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
+      <input type="text" id="chatInput" placeholder="Ask anything..." style="flex: 1; padding: 0.5rem; background: rgba(255,255,255,0.1); border: none; border-radius: 20px; color: white; margin-right: 0.5rem;" onkeypress="if(event.key==='Enter') sendChatMessage()">
+      <button onclick="sendChatMessage()" style="background: #8b5cf6; border: none; padding: 0.5rem 1rem; border-radius: 20px; cursor: pointer; color: white;">Send</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = 'http://localhost:3000/api';
+  let chatHistory = [];
+  
+  function getToken() { return localStorage.getItem('token'); }
+  
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+  
+  function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = '/login';
+  }
+  
+  async function loadDashboard() {
+    const token = getToken();
+    if (!token) { window.location.href = '/login'; return; }
+    
+    try {
+      const profileRes = await fetch(`${API_URL}/auth/profile`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const user = await profileRes.json();
+      
+      document.getElementById('userName').textContent = user.name.split(' ')[0];
+      const progress = user.progress || 0;
+      document.getElementById('progressFill').style.width = `${progress}%`;
+      document.getElementById('progressPercent').textContent = `${progress}%`;
+      document.getElementById('progressText').textContent = `${progress}% Complete - ${progress === 100 ? '🏆 You did it!' : 'Keep going!'}`;
+      document.getElementById('completedCount').textContent = user.completedTutorials.length;
+      
+      const recommendations = [
+        { min: 0, text: "🌟 Start with 'Your First Animation' - it's the perfect beginner tutorial!" },
+        { min: 20, text: "📈 Great progress! Try 'Easing Functions' to add personality to your animations." },
+        { min: 40, text: "🎯 You're doing amazing! 'ScrollTrigger Basics' will level up your skills." },
+        { min: 60, text: "🚀 Advanced learner! Check out 'SplitText Plugin' for cinematic text effects." },
+        { min: 80, text: "🏆 Almost there! Complete the remaining tutorials to earn your certificate." },
+        { min: 100, text: "🎉 CONGRATULATIONS! You've mastered GSAP! Share your achievement on LinkedIn!" }
+      ];
+      const recommendation = recommendations.find(r => progress >= r.min && progress < (r.next || 101)) || recommendations[recommendations.length-1];
+      document.getElementById('aiRecommendation').innerHTML = `${recommendation.text} <span style="display: inline-block; margin-top: 0.5rem; padding: 0.25rem 0.75rem; background: rgba(139,92,246,0.3); border-radius: 20px; font-size: 0.8rem;"><i class="fas fa-microphone"></i> Ask AI in the chat widget for help!</span>`;
+      
+      const tutorialsRes = await fetch(`${API_URL}/tutorials`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const tutorials = await tutorialsRes.json();
+      
+      document.getElementById('streakDays').textContent = Math.min(30, Math.floor(progress / 10) + 3);
+      document.getElementById('aiScore').textContent = Math.min(100, 60 + Math.floor(progress / 2.5));
+      
+      const completedSet = new Set(user.completedTutorials);
+      const container = document.getElementById('tutorialsContainer');
+      container.innerHTML = tutorials.map(t => `
+        <div class="tutorial-item" onclick="window.location.href='/learn-gsap'">
+          <div class="tutorial-icon"><i class="fas ${completedSet.has(t.id) ? 'fa-check-circle' : 'fa-play-circle'}" style="color: ${completedSet.has(t.id) ? '#10b981' : '#a78bfa'}; font-size: 1.5rem;"></i></div>
+          <div class="tutorial-info"><div class="tutorial-title">${t.title}</div><div class="tutorial-duration"><i class="far fa-clock"></i> ${t.duration}</div></div>
+          <div>${completedSet.has(t.id) ? '<i class="fas fa-check-circle" style="color: #10b981;"></i>' : '<i class="fas fa-arrow-right" style="color: #8b5cf6;"></i>'}</div>
+        </div>
+      `).join('');
+      
+      gsap.from(".stat-card", { y: 30, opacity: 0, stagger: 0.1, duration: 0.6 });
+      gsap.from(".progress-section, .ai-recommendation", { y: 20, opacity: 0, duration: 0.6, delay: 0.3 });
+      
+    } catch (err) {
+      console.error('Error:', err);
+    }
+  }
+  
+  // AI Chat Functions
+  function toggleChat() {
+    const win = document.getElementById('chatWindow');
+    win.style.display = win.style.display === 'none' ? 'block' : 'none';
+  }
+  
+  async function sendChatMessage() {
+    const input = document.getElementById('chatInput');
+    const message = input.value.trim();
+    if (!message) return;
+    
+    const messagesDiv = document.getElementById('chatMessages');
+    
+    const userMsg = document.createElement('div');
+    userMsg.style.cssText = 'background: #8b5cf6; padding: 0.5rem 1rem; border-radius: 12px; margin-bottom: 1rem; margin-left: auto; max-width: 85%; text-align: right;';
+    userMsg.textContent = message;
+    messagesDiv.appendChild(userMsg);
+    
+    input.value = '';
+    
+    const typing = document.createElement('div');
+    typing.style.cssText = 'background: rgba(255,255,255,0.1); padding: 0.5rem 1rem; border-radius: 12px; margin-bottom: 1rem; max-width: 85%;';
+    typing.innerHTML = '🤖 <em>thinking...</em>';
+    messagesDiv.appendChild(typing);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    
+    try {
+      const token = getToken();
+      const response = await fetch(`${API_URL}/ai/chat`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ message, chatHistory })
+      });
+      
+      const data = await response.json();
+      messagesDiv.removeChild(typing);
+      
+      const aiMsg = document.createElement('div');
+      aiMsg.style.cssText = 'background: rgba(255,255,255,0.1); padding: 0.5rem 1rem; border-radius: 12px; margin-bottom: 1rem; max-width: 85%;';
+      
+      if (response.ok && data.success) {
+        aiMsg.innerHTML = '🤖 ' + data.reply;
+        chatHistory.push({ role: 'user', content: message });
+        chatHistory.push({ role: 'assistant', content: data.reply });
+      } else {
+        aiMsg.innerHTML = '🤖 Error: ' + (data.error || 'Something went wrong');
+      }
+      
+      messagesDiv.appendChild(aiMsg);
+    } catch (err) {
+      messagesDiv.removeChild(typing);
+      const errMsg = document.createElement('div');
+      errMsg.style.cssText = 'background: rgba(255,255,255,0.1); padding: 0.5rem 1rem; border-radius: 12px; margin-bottom: 1rem; max-width: 85%;';
+      errMsg.innerHTML = '🤖 Connection error. Make sure server is running.';
+      messagesDiv.appendChild(errMsg);
+    }
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }
+  
+  loadDashboard();
+</script>
+</body>
+</html>

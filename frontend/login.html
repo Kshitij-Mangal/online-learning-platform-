@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | GSAP Learning Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%);
+      padding: 2rem;
+    }
+    .auth-card {
+      background: rgba(20, 20, 40, 0.8);
+      backdrop-filter: blur(20px);
+      border-radius: 48px;
+      padding: 3rem;
+      width: 100%;
+      max-width: 480px;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+    .auth-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .auth-header h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    .auth-tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .auth-tab {
+      flex: 1;
+      text-align: center;
+      padding: 1rem;
+      cursor: pointer;
+      font-weight: 600;
+      color: #9ca3af;
+      transition: all 0.3s;
+    }
+    .auth-tab.active {
+      color: #a78bfa;
+      border-bottom: 2px solid #a78bfa;
+    }
+    .auth-form {
+      display: none;
+    }
+    .auth-form.active {
+      display: block;
+    }
+    .input-group {
+      margin-bottom: 1.5rem;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 1rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      color: white;
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+    .input-group input:focus {
+      outline: none;
+      border-color: #8b5cf6;
+      background: rgba(139, 92, 246, 0.1);
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      border: none;
+      border-radius: 40px;
+      color: white;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+    }
+    .error-message {
+      color: #ef4444;
+      font-size: 0.85rem;
+      text-align: center;
+      margin-top: 1rem;
+    }
+    .demo-info {
+      margin-top: 2rem;
+      padding: 1rem;
+      background: rgba(139, 92, 246, 0.1);
+      border-radius: 12px;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h1>Welcome</h1>
+        <p style="color: #9ca3af;">Continue your GSAP journey</p>
+      </div>
+      
+      <div class="auth-tabs">
+        <div class="auth-tab active" data-tab="login">Login</div>
+        <div class="auth-tab" data-tab="register">Sign Up</div>
+      </div>
+      
+      <div id="loginForm" class="auth-form active">
+        <div class="input-group">
+          <input type="email" id="loginEmail" placeholder="Email address" autocomplete="email">
+        </div>
+        <div class="input-group">
+          <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password">
+        </div>
+        <button class="btn-submit" onclick="handleLogin()">Login →</button>
+        <div id="loginError" class="error-message"></div>
+
+        <div style="text-align:center; margin: 1.5rem 0; color:#6b7280; font-size:0.85rem;">— or —</div>
+
+        <div id="g_id_onload"
+             data-client_id="387173105425-rs4jc5h750fgvv0e0kgsc9dkq40ldlsr.apps.googleusercontent.com"
+             data-callback="handleGoogleSignIn">
+        </div>
+        <div class="g_id_signin"
+             data-type="standard"
+             data-shape="pill"
+             data-theme="filled_black"
+             data-text="continue_with"
+             data-size="large"
+             data-width="100%"
+             style="display:flex; justify-content:center;">
+        </div>
+      </div>
+      
+      <div id="registerForm" class="auth-form">
+        <div class="input-group">
+          <input type="text" id="regName" placeholder="Full name">
+        </div>
+        <div class="input-group">
+          <input type="email" id="regEmail" placeholder="Email address">
+        </div>
+        <div class="input-group">
+          <input type="password" id="regPassword" placeholder="Password (min 6 characters)">
+        </div>
+        <button class="btn-submit" onclick="handleRegister()">Create Account →</button>
+        <div id="regError" class="error-message"></div>
+      </div>
+      
+      <div class="demo-info">
+        <i class="fas fa-flask"></i> Demo Account: <strong>demo@gsap.com</strong> / <strong>demo123</strong>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | GSAP Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #050510; color: #fff; }
+    
+    .admin-container { display: flex; min-height: 100vh; }
+    
+    .sidebar {
+      width: 280px;
+      background: rgba(10, 10, 25, 0.95);
+      border-right: 1px solid rgba(139, 92, 246, 0.3);
+      padding: 2rem 1rem;
+    }
+    
+    .sidebar h2 { margin-bottom: 2rem; text-align: center; }
+    .sidebar-menu { list-style: none; }
+    .sidebar-menu li {
+      padding: 0.75rem 1rem;
+      margin: 0.5rem 0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .sidebar-menu li:hover, .sidebar-menu li.active {
+      background: rgba(139, 92, 246, 0.2);
+    }
+    .sidebar-menu li i { width: 30px; margin-right: 10px; }
+    
+    .main-content {
+      flex: 1;
+      padding: 2rem;
+    }
+    
+    .stats-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+      background: linear-gradient(135deg, rgba(30,30,50,0.8), rgba(20,20,40,0.8));
+      padding: 1.5rem;
+      border-radius: 20px;
+      border: 1px solid rgba(139, 92, 246, 0.2);
+    }
+    
+    .stat-number { font-size: 2rem; font-weight: 800; color: #a78bfa; }
+    .stat-label { color: #9ca3af; margin-top: 0.5rem; }
+    
+    .users-table, .tutorials-table {
+      background: rgba(20, 20, 40, 0.5);
+      border-radius: 20px;
+      padding: 1.5rem;
+      margin-top: 1rem;
+      overflow-x: auto;
+    }
+    
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 1rem; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    th { color: #a78bfa; }
+    
+    .btn-add {
+      background: #8b5cf6;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      color: white;
+      cursor: pointer;
+      margin-bottom: 1rem;
+    }
+    
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal.active { display: flex; }
+    
+    .modal-content {
+      background: #1a1a2e;
+      border-radius: 24px;
+      padding: 2rem;
+      width: 90%;
+      max-width: 500px;
+    }
+    
+    .modal-content input, .modal-content select {
+      width: 100%;
+      padding: 0.75rem;
+      margin: 0.5rem 0;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(139,92,246,0.3);
+      border-radius: 12px;
+      color: white;
+    }
+    
+    .delete-btn { color: #ef4444; cursor: pointer; }
+    .edit-btn { color: #f59e0b; cursor: pointer; margin-right: 0.5rem; }
+    
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); position: fixed; height: 100%; z-index: 1000; }
+      .sidebar.open { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-container">
+    <div class="sidebar">
+      <h2>⚡ Admin Panel</h2>
+      <ul class="sidebar-menu">
+        <li class="active" onclick="showSection('dashboard')"><i class="fas fa-chart-line"></i> Dashboard</li>
+        <li onclick="showSection('users')"><i class="fas fa-users"></i> Users</li>
+        <li onclick="showSection('tutorials')"><i class="fas fa-video"></i> Tutorials</li>
+        <li onclick="showSection('analytics')"><i class="fas fa-chart-bar"></i> Analytics</li>
+        <li onclick="window.location.href='/dashboard'"><i class="fas fa-arrow-left"></i> Back to Site</li>
+      </ul>
+    </div>
+    
+    <div class="main-content">
+      <div id="dashboardSection">
+        <h1>Admin Dashboard</h1>
+        <div class="stats-cards" id="statsCards"></div>
+        <div class="users-table">
+          <h3>Recent Users</h3>
+          <div id="recentUsers"></div>
+        </div>
+      </div>
+      
+      <div id="usersSection" style="display: none;">
+        <h1>Manage Users</h1>
+        <div class="users-table">
+          <table id="usersTable">
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Progress</th><th>Actions</th></tr></thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div id="tutorialsSection" style="display: none;">
+        <h1>Manage Tutorials</h1>
+        <button class="btn-add" onclick="openAddTutorialModal()"><i class="fas fa-plus"></i> Add Tutorial</button>
+        <div class="tutorials-table">
+          <table>
+            <thead><tr><th>ID</th><th>Title</th><th>Level</th><th>Duration</th><th>Actions</th></tr></thead>
+            <tbody id="tutorialsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div id="analyticsSection" style="display: none;">
+        <h1>Analytics</h1>
+        <div class="stats-cards" id="analyticsCards"></div>
+      </div>
+    </div>
+  </div>
+  
+  <div id="addModal" class="modal">
+    <div class="modal-content">
+      <h3>Add New Tutorial</h3>
+      <input type="text" id="tutorialTitle" placeholder="Title">
+      <input type="text" id="tutorialDesc" placeholder="Description">
+      <input type="text" id="tutorialVideo" placeholder="YouTube URL">
+      <select id="tutorialLevel">
+        <option value="beginner">Beginner</option>
+        <option value="intermediate">Intermediate</option>
+        <option value="advanced">Advanced</option>
+      </select>
+      <input type="text" id="tutorialDuration" placeholder="Duration (e.g., 10 min)">
+      <button onclick="addTutorial()" style="background: #10b981; margin-top: 1rem;">Save Tutorial</button>
+      <button onclick="closeModal()" style="background: #6b7280; margin-top: 0.5rem;">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:3000/api';
+    let currentUser = null;
+    
+    async function checkAdmin() {
+      const token = localStorage.getItem('token');
+      if (!token) { window.location.href = '/login'; return; }
+      
+      // Get user profile
+      const res = await fetch(`${API_URL}/auth/profile`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      currentUser = await res.json();
+      
+      // Simple admin check (first user or email contains admin)
+      if (currentUser.email !== 'admin@gsap.com' && currentUser.id !== 1) {
+        alert('Admin access only!');
+        window.location.href = '/dashboard';
+      }
+    }
+    
+    async function loadStats() {
+      const token = localStorage.getItem('token');
+      
+      // Get users
+      // Note: You'd need a backend endpoint for this. For now, using demo data
+      const stats = {
+        totalUsers: 45,
+        totalTutorials: 8,
+        completedTutorials: 127,
+        avgProgress: 34
+      };
+      
+      document.getElementById('statsCards').innerHTML = `
+        <div class="stat-card"><div class="stat-number">${stats.totalUsers}</div><div class="stat-label">Total Users</div></div>
+        <div class="stat-card"><div class="stat-number">${stats.totalTutorials}</div><div class="stat-label">Tutorials</div></div>
+        <div class="stat-card"><div class="stat-number">${stats.completedTutorials}</div><div class="stat-label">Completed</div></div>
+        <div class="stat-card"><div class="stat-number">${stats.avgProgress}%</div><div class="stat-label">Avg Progress</div></div>
+      `;
+    }
+    
+    async function loadUsers() {
+      // This would come from a backend endpoint
+      const users = [
+        { id: 1, name: 'Demo User', email: 'demo@gsap.com', progress: 45 },
+        { id: 2, name: 'John Doe', email: 'john@example.com', progress: 78 },
+        { id: 3, name: 'Jane Smith', email: 'jane@example.com', progress: 23 }
+      ];
+      
+      document.getElementById('usersTableBody').innerHTML = users.map(u => `
+        <tr>
+          <td>${u.id}</td>
+          <td>${u.name}</td>
+          <td>${u.email}</td>
+          <td>${u.progress}%</td>
+          <td><i class="fas fa-edit edit-btn"></i> <i class="fas fa-trash delete-btn"></i></td>
+        </tr>
+      `).join('');
+    }
+    
+    async function loadTutorials() {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API_URL}/tutorials`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const tutorials = await res.json();
+      
+      document.getElementById('tutorialsTableBody').innerHTML = tutorials.map(t => `
+        <tr>
+          <td>${t.id}</td>
+          <td>${t.title}</td>
+          <td>${t.level}</td>
+          <td>${t.duration}</td>
+          <td><i class="fas fa-edit edit-btn"></i> <i class="fas fa-trash delete-btn"></i></td>
+        </tr>
+      `).join('');
+    }
+    
+    function showSection(section) {
+      document.getElementById('dashboardSection').style.display = section === 'dashboard' ? 'block' : 'none';
+      document.getElementById('usersSection').style.display = section === 'users' ? 'block' : 'none';
+      document.getElementById('tutorialsSection').style.display = section === 'tutorials' ? 'block' : 'none';
+      document.getElementById('analyticsSection').style.display = section === 'analytics' ? 'block' : 'none';
+      
+      if (section === 'dashboard') loadStats();
+      if (section === 'users') loadUsers();
+      if (section === 'tutorials') loadTutorials();
+    }
+    
+    function openAddTutorialModal() {
+      document.getElementById('addModal').classList.add('active');
+    }
+    
+    function closeModal() {
+      document.getElementById('addModal').classList.remove('active');
+    }
+    
+    async function addTutorial() {
+      alert('Tutorial added! (Backend endpoint would save this)');
+      closeModal();
+      loadTutorials();
+    }
+    
+    checkAdmin();
+    loadStats();
+  </script>
+</body>
+</html>
