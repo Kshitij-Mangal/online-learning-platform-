@@ -1,17 +1,17 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-
 const path = require('path');
-const aiRoutes = require('./routes/ai');
 const rateLimit = require('express-rate-limit');
-require('dotenv').config();
 
+const aiRoutes = require('./routes/ai');
 const authRoutes = require('./routes/auth');
 const tutorialRoutes = require('./routes/tutorials');
 const paymentRoutes = require('./routes/payment');
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3000;
 
 // Security middleware
